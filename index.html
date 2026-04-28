@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENGUINS | Grammar Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+:root{
+--ice:#e8f4f8;--deep:#0b1f35;--ocean:#0d3b6e;
+--frost:#1a5fa8;--sky:#2b8fd4;--aqua:#00c9e0;
+--snow:#ffffff;--good:#00e5a0;--gold:#f7c948;--fail:#ff4757;
+--txt:#e8f4f8;--sub:rgba(232,244,248,.55);--line:rgba(232,244,248,.1);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--deep);font-family:'DM Sans',sans-serif;color:var(--txt)}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(43,143,212,.18) 0%,transparent 60%),radial-gradient(ellipse 60% 80% at 80% 90%,rgba(0,201,224,.12) 0%,transparent 50%)}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%2300c9e0' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+
+.flakes{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-20px;color:rgba(0,201,224,.3);font-size:12px;animation:snowfall linear infinite}
+@keyframes snowfall{0%{transform:translateY(-20px) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:.4}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* WELCOME */
+#welcome{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center}
+.w-inner{width:460px;position:relative;z-index:2;animation:riseIn .9s cubic-bezier(.22,1,.36,1)}
+@keyframes riseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.penguin-svg{width:80px;height:80px;margin:0 auto;display:block;filter:drop-shadow(0 0 20px rgba(0,201,224,.6));animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.badge-group{display:inline-flex;align-items:center;gap:8px;background:rgba(0,201,224,.1);border:1px solid rgba(0,201,224,.3);border-radius:30px;padding:5px 16px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--aqua);margin-bottom:14px}
+.w-title{font-family:'Space Mono',monospace;font-size:36px;font-weight:700;letter-spacing:-1px;line-height:1;color:var(--snow);margin-bottom:4px}
+.w-title span{color:var(--aqua)}
+.w-sub{font-size:13px;color:var(--sub);margin-bottom:24px}
+.glass-card{background:rgba(13,59,110,.4);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:20px;padding:26px}
+.f-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin-bottom:7px}
+.f-input{width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:all .3s;margin-bottom:14px}
+.f-input:focus{border-color:var(--aqua);background:rgba(0,201,224,.07);box-shadow:0 0 0 3px rgba(0,201,224,.1)}
+.f-input::placeholder{color:rgba(232,244,248,.25)}
+.err{color:var(--fail);font-size:12px;margin-top:-8px;margin-bottom:12px;min-height:18px}
+.btn-enter{width:100%;padding:15px;background:linear-gradient(135deg,var(--sky),var(--frost));border:none;border-radius:12px;color:white;font-family:'Space Mono',monospace;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;margin-top:4px}
+.btn-enter:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(43,143,212,.4)}
+.round-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.rp-item{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--sub)}
+.rp-item strong{display:block;font-family:'Space Mono',monospace;font-size:13px;color:var(--aqua);margin-bottom:2px}
+
+/* PLATFORM */
+#platform{display:none;position:fixed;inset:0;z-index:50;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 22px;background:rgba(11,31,53,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);flex-shrink:0;height:56px}
+.tb-left{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--aqua),var(--frost));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:14px;color:var(--deep)}
+.player-name{font-weight:600;font-size:14px}
+.round-tag{background:rgba(0,201,224,.15);border:1px solid rgba(0,201,224,.35);border-radius:20px;padding:3px 12px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--aqua)}
+.timer{font-family:'Space Mono',monospace;font-size:22px;color:var(--aqua);display:flex;align-items:center;gap:6px}
+.timer-dot{width:6px;height:6px;background:var(--aqua);border-radius:50%;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.stats{display:flex;gap:14px;align-items:center}
+.stat{display:flex;align-items:center;gap:5px;font-size:13px;font-family:'Space Mono',monospace}
+
+/* QUESTION AREA */
+.q-area{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;position:relative;z-index:2}
+.q-card{width:100%;max-width:800px;background:rgba(13,59,110,.5);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:24px;overflow:hidden;animation:cardPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cardPop{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.q-top{padding:16px 24px;background:linear-gradient(135deg,rgba(0,201,224,.1),rgba(43,143,212,.08));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.q-num{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--sub);text-transform:uppercase}
+.q-counter{font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--snow)}
+.q-counter span{color:var(--aqua)}
+.progress-dots{display:flex;gap:3px;flex-wrap:wrap;max-width:320px;justify-content:flex-end}
+.dot{width:7px;height:7px;border-radius:2px;background:var(--line);transition:all .3s}
+.dot.ok{background:var(--good)}.dot.bad{background:var(--fail)}.dot.now{background:var(--aqua);box-shadow:0 0 8px var(--aqua)}
+.q-body{padding:22px 26px}
+
+/* UZB translation banner */
+.uzb-banner{background:rgba(0,201,224,.07);border:1px solid rgba(0,201,224,.2);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:rgba(232,244,248,.7);line-height:1.5}
+.uzb-banner .uzb-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--aqua);text-transform:uppercase;margin-bottom:4px}
+
+.q-text{font-size:17px;font-weight:500;line-height:1.6;color:var(--snow);margin-bottom:18px}
+.q-blank{border-bottom:2px solid var(--aqua);color:var(--aqua);font-family:'Space Mono',monospace;padding:0 6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);cursor:pointer;transition:all .25s;display:flex;align-items:flex-start;gap:10px;text-align:left}
+.opt:hover{border-color:var(--aqua);background:rgba(0,201,224,.08);transform:translateY(-2px)}
+.opt-letter{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--sub);flex-shrink:0;transition:all .25s}
+.opt:hover .opt-letter{background:var(--aqua);color:var(--deep);border-color:var(--aqua)}
+.opt-inner{display:flex;flex-direction:column;gap:2px}
+.opt-en{font-size:15px;font-weight:600;color:var(--txt)}
+.opt-uz{font-size:11px;color:var(--sub);font-style:italic}
+
+/* FEEDBACK */
+.fb-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(11,31,53,.8);backdrop-filter:blur(10px);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fb-card{text-align:center;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.fb-emoji{font-size:90px;display:block;margin-bottom:12px}
+.fb-word{font-family:'Space Mono',monospace;font-size:36px;font-weight:700;letter-spacing:3px}
+.fb-word.ok{color:var(--good)}.fb-word.bad{color:var(--fail)}
+.fb-hint{font-size:15px;color:var(--sub);margin-top:10px}
+.fb-hint strong{color:var(--snow)}
+
+/* OVERLAY */
+.overlay{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;background:rgba(11,31,53,.93);backdrop-filter:blur(14px)}
+.ov-box{text-align:center;max-width:520px;padding:24px;animation:riseIn .5s ease}
+.ov-emoji{font-size:70px;margin-bottom:16px}
+.ov-title{font-family:'Space Mono',monospace;font-size:34px;font-weight:700;letter-spacing:2px;margin-bottom:10px}
+.ov-score{font-family:'Space Mono',monospace;font-size:58px;color:var(--aqua);line-height:1}
+.ov-desc{font-size:15px;color:var(--sub);margin:16px 0 24px;line-height:1.65}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;text-align:left}
+.res-box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.res-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin-bottom:4px}
+.res-val{font-family:'Space Mono',monospace;font-size:24px;font-weight:700}
+.btn-ov{padding:13px 28px;background:linear-gradient(135deg,var(--sky),var(--frost));border:none;border-radius:12px;color:white;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .3s;margin:5px}
+.btn-ov:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(43,143,212,.4)}
+.btn-ov.alt{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.btn-ov.alt:hover{box-shadow:none;border-color:var(--aqua)}
+
+/* ROUND SELECT */
+#roundSel{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(11,31,53,.95);backdrop-filter:blur(14px)}
+.rs-inner{text-align:center;max-width:600px;padding:24px;animation:riseIn .5s ease}
+.rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
+.rs-card{padding:20px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.04);cursor:pointer;transition:all .3s;text-align:left}
+.rs-card:hover{border-color:var(--aqua);background:rgba(0,201,224,.07);transform:translateY(-3px)}
+.rs-num{font-family:'Space Mono',monospace;font-size:30px;font-weight:700;color:var(--aqua);margin-bottom:5px}
+.rs-title{font-size:14px;font-weight:600;margin-bottom:3px}
+.rs-range{font-size:11px;color:var(--sub)}
+.rs-badge{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:10px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.rs-badge.done{background:rgba(0,229,160,.15);color:var(--good);border:1px solid rgba(0,229,160,.3)}
+.rs-badge.pend{background:rgba(247,201,72,.1);color:var(--gold);border:1px solid rgba(247,201,72,.2)}
+
+/* VIOLATION */
+#violation{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(11,31,53,.97);backdrop-filter:blur(16px)}
+.viol-card{background:rgba(255,75,87,.08);border:2px solid rgba(255,75,87,.5);border-radius:22px;padding:38px;text-align:center;width:410px;animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.viol-icon{font-size:56px;margin-bottom:14px}
+.viol-title{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;color:var(--fail);margin-bottom:8px;letter-spacing:2px}
+.viol-desc{font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:20px}
+.countdown{font-family:'Space Mono',monospace;font-size:52px;color:var(--fail);margin-bottom:14px;font-weight:700}
+.v-input{width:100%;padding:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,75,87,.3);border-radius:12px;color:var(--txt);font-size:16px;font-family:'Space Mono',monospace;text-align:center;letter-spacing:4px;outline:none;margin-bottom:12px}
+.v-input:focus{border-color:var(--fail)}
+.btn-react{width:100%;padding:13px;background:rgba(255,75,87,.8);border:none;border-radius:12px;color:#fff;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:2px;cursor:pointer;transition:.3s}
+.btn-react:hover{background:var(--fail)}
+.v-err{color:var(--fail);font-size:12px;margin-top:8px;min-height:18px}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+@media(max-width:600px){
+  .w-inner{width:94%;padding:0 8px}.opts{grid-template-columns:1fr}
+  .rs-grid{grid-template-columns:1fr}.topbar{padding:8px 12px;flex-wrap:wrap;height:auto;gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="flakes" id="flakes"></div>
+
+<!-- WELCOME -->
+<div id="welcome">
+<div class="w-inner">
+  <div style="text-align:center;margin-bottom:22px">
+    <svg class="penguin-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="58" rx="26" ry="32" fill="#0d3b6e"/>
+      <ellipse cx="50" cy="60" rx="14" ry="20" fill="#e8f4f8"/>
+      <ellipse cx="50" cy="28" rx="18" ry="18" fill="#0d3b6e"/>
+      <circle cx="44" cy="25" r="4" fill="white"/><circle cx="56" cy="25" r="4" fill="white"/>
+      <circle cx="45" cy="25" r="2" fill="#0b1f35"/><circle cx="57" cy="25" r="2" fill="#0b1f35"/>
+      <circle cx="44" cy="24" r="1" fill="white"/><circle cx="56" cy="24" r="1" fill="white"/>
+      <ellipse cx="50" cy="34" rx="5" ry="3" fill="#f7c948"/>
+      <ellipse cx="30" cy="62" rx="8" ry="5" fill="#f7c948" transform="rotate(-20 30 62)"/>
+      <ellipse cx="70" cy="62" rx="8" ry="5" fill="#f7c948" transform="rotate(20 70 62)"/>
+      <ellipse cx="40" cy="85" rx="7" ry="4" fill="#f7c948"/>
+      <ellipse cx="60" cy="85" rx="7" ry="4" fill="#f7c948"/>
+    </svg>
+  </div>
+  <div style="text-align:center;margin-bottom:22px">
+    <div class="badge-group">🐧 PENGUINS · LEVEL 1</div>
+    <div class="w-title">GRAMMAR<br><span>QUEST</span></div>
+    <div class="w-sub">English–Uzbek Grammar Challenge · 200 Savol · 4 Round</div>
+  </div>
+  <div class="round-preview">
+    <div class="rp-item"><strong>ROUND 1</strong>Q 1–50 · Be verb & basics</div>
+    <div class="rp-item"><strong>ROUND 2</strong>Q 51–100 · Articles & pronouns</div>
+    <div class="rp-item"><strong>ROUND 3</strong>Q 101–150 · Adverbs & frequency</div>
+    <div class="rp-item"><strong>ROUND 4</strong>Q 151–200 · Mixed grammar</div>
+  </div>
+  <div class="glass-card">
+    <div class="f-label">Ismingiz / Your Name</div>
+    <input class="f-input" id="pName" placeholder="Ismingizni kiriting..." autocomplete="off">
+    <div class="f-label">Test Paroli / Password</div>
+    <input class="f-input" type="password" id="pPass" placeholder="••••••" autocomplete="off">
+    <div class="err" id="loginErr"></div>
+    <button class="btn-enter" onclick="doLogin()">ARENAGA KIRISH →</button>
+  </div>
+</div>
+</div>
+
+<!-- PLATFORM -->
+<div id="platform">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="avatar" id="avatarLetter">P</div>
+      <span class="player-name" id="dispName">Player</span>
+      <span class="round-tag" id="roundTag">ROUND 1</span>
+    </div>
+    <div class="timer"><div class="timer-dot"></div><span id="timerTxt">00:00</span></div>
+    <div class="stats">
+      <div class="stat">✅ <span id="cCount">0</span></div>
+      <div class="stat">❌ <span id="wCount">0</span></div>
+      <div class="stat">⚠️ <span id="vCount">0</span></div>
+    </div>
+  </div>
+  <div class="q-area"><div id="qContainer"></div></div>
+</div>
+
+<!-- ROUND SELECT -->
+<div id="roundSel">
+  <div class="rs-inner">
+    <div style="font-size:44px;margin-bottom:10px">🐧</div>
+    <div style="font-family:'Space Mono',monospace;font-size:28px;font-weight:700;letter-spacing:2px;margin-bottom:6px">RAUNDNI TANLANG</div>
+    <div style="font-size:13px;color:var(--sub)">Har bir raundda 50 ta savol · 100% to'g'ri javob talab etiladi</div>
+    <div class="rs-grid" id="rsGrid"></div>
+    <div style="font-size:12px;color:rgba(232,244,248,.3)">Bitta xato = raundni qaytadan boshlash</div>
+  </div>
+</div>
+
+<!-- VIOLATION -->
+<div id="violation">
+  <div class="viol-card">
+    <div class="viol-icon">🚨</div>
+    <div class="viol-title">QOIDABUZARLIK!</div>
+    <div class="viol-desc">Siz to'liq ekrandan chiqdingiz. Reaktivatsiya kodini kiriting yoki test bekor qilinadi.</div>
+    <div style="font-size:11px;color:var(--fail);letter-spacing:2px;margin-bottom:6px">QOLGAN VAQT</div>
+    <div class="countdown" id="cDown">60</div>
+    <input class="v-input" type="password" id="reactInput" placeholder="KODNI KIRITING" autocomplete="off">
+    <button class="btn-react" onclick="doReact()">QAYTA FAOLLASHTIRISH</button>
+    <div class="v-err" id="reactErr"></div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay" class="overlay" style="display:none">
+  <div class="ov-box" id="ovBox"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const _P  = atob('MTExMQ=='); // 1111
+const _RP = atob('MjIyMg=='); // 2222
+
+// ── ALL 200 QUESTIONS WITH UZBEK TRANSLATIONS ──────────────────────
+// Format: {q, uz (uzbek question), opts:[{en,uz}], a (correct index 0-based)}
+const ALL_Q = [
+// ═══ ROUND 1 (Q1–50) ═══
+{q:"I _______ a student.",uz:"Men _______ talaba.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"siz/ular"}],a:0},
+{q:"_______ book on the table is mine.",uz:"_______ stol ustidagi kitob meniki.",opts:[{en:"This",uz:"bu"},{en:"These",uz:"bular"},{en:"Those",uz:"anavi/ular"}],a:0},
+{q:"He _______ tea every morning.",uz:"U har kuni ertalab choy _______.",opts:[{en:"drink",uz:"ichadi (ko'plik)"},{en:"drinks",uz:"ichadi (birlik)"},{en:"drinkes",uz:"(noto'g'ri)"}],a:1},
+{q:"My sister likes cake. Give _______ the red one.",uz:"Mening singlim tortni yaxshi ko'radi. _______ qizilini bering.",opts:[{en:"she",uz:"u (bosh kelishik)"},{en:"her",uz:"unga (tushum)"},{en:"hers",uz:"uniki"}],a:1},
+{q:"_______ do you get to school? – By bus.",uz:"_______ maktabga borasan? – Avtobusda.",opts:[{en:"What",uz:"nima"},{en:"How",uz:"qanday"},{en:"Who",uz:"kim"}],a:1},
+{q:"My shoes _______ very dirty.",uz:"Mening poyabzallarim _______ juda iflos.",opts:[{en:"is",uz:"(birlik)"},{en:"am",uz:"men uchun"},{en:"are",uz:"(ko'plik)"}],a:2},
+{q:"She _______ her room every Saturday.",uz:"U har shanba kuni xonasini _______.",opts:[{en:"clean",uz:"tozalaydi (ko'plik)"},{en:"cleans",uz:"tozalaydi (birlik)"},{en:"cleanes",uz:"(noto'g'ri)"}],a:1},
+{q:"John has a dog. _______ name is Max.",uz:"Jonning iti bor. _______ ismi Maks.",opts:[{en:"His",uz:"uning (erkak)"},{en:"Her",uz:"uning (ayol)"},{en:"Its",uz:"uning (hayvon)"}],a:0},
+{q:"This is my _______ phone.",uz:"Bu mening _______ telefoni.",opts:[{en:"father",uz:"ota"},{en:"father's",uz:"otaning"},{en:"fathers'",uz:"otalarning"}],a:1},
+{q:"_______ the door, please. It's cold.",uz:"_______ eshikni, iltimos. Sovuq.",opts:[{en:"Close",uz:"yoping (buyruq)"},{en:"Closes",uz:"yopadi"},{en:"To close",uz:"yopmoq"}],a:0},
+{q:"I see five _______ in the yard.",uz:"Men hovlida beshta _______ ko'raman.",opts:[{en:"bird",uz:"qush (birlik)"},{en:"birds",uz:"qushlar"},{en:"birdes",uz:"(noto'g'ri)"}],a:1},
+{q:"He bought a _______ car.",uz:"U _______ mashina sotib oldi.",opts:[{en:"red fast new",uz:"qizil tez yangi"},{en:"new red fast",uz:"yangi qizil tez"},{en:"fast new red",uz:"tez yangi qizil"}],a:2},
+{q:"_______ milk do you drink? – Two glasses.",uz:"_______ sut ichasiz? – Ikki stakan.",opts:[{en:"How many",uz:"nechta (sanoqli)"},{en:"How much",uz:"qancha (sanoqsiz)"},{en:"How often",uz:"qanchalik tez-tez"}],a:1},
+{q:"I have a cat. _______ fur is soft.",uz:"Mening mushugim bor. _______ juni yumshoq.",opts:[{en:"It's",uz:"bu (it is)"},{en:"Its",uz:"uning (mushukning)"},{en:"Their",uz:"ularning"}],a:1},
+{q:"_______ your brother at home?",uz:"_______ akang uyda?",opts:[{en:"Is",uz:"(birlik)"},{en:"Are",uz:"(ko'plik)"},{en:"Am",uz:"men uchun"}],a:0},
+{q:"That _______ is very small.",uz:"Anavi _______ juda kichik.",opts:[{en:"house",uz:"uy"},{en:"houses",uz:"uylar"},{en:"housees",uz:"(noto'g'ri)"}],a:0},
+{q:"We _______ breakfast at 7 a.m.",uz:"Biz nonushtani ertalab soat 7 da _______ qilamiz.",opts:[{en:"have",uz:"yeymiz/ichamiz"},{en:"has",uz:"yeydi (birlik)"},{en:"haves",uz:"(noto'g'ri)"}],a:0},
+{q:"_______ pencils here are new.",uz:"_______ qalamlar yangi.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"These",uz:"bular"}],a:2},
+{q:"I _______ eat meat. I am a vegetarian.",uz:"Men _______ go'st yeyman. Men vegetarianman.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"sometimes",uz:"ba'zida"}],a:1},
+{q:"Tom and I _______ friends.",uz:"Tom va men _______ do'stmiz.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"biz/ular/siz"}],a:2},
+{q:"How many _______ do you have?",uz:"Sizda nechta _______ bor?",opts:[{en:"foot",uz:"oyoq (birlik)"},{en:"foots",uz:"(noto'g'ri)"},{en:"feet",uz:"oyoqlar (ko'plik)"}],a:2},
+{q:"Look at _______ clouds in the sky.",uz:"Osmondagi _______ bulutlarga qara.",opts:[{en:"this",uz:"bu"},{en:"that",uz:"anavi"},{en:"those",uz:"anavilar/ular"}],a:2},
+{q:"_______ car is that? – It's Mr. Smith's.",uz:"_______ mashina? – Bu janob Smitniki.",opts:[{en:"Whose",uz:"kimning"},{en:"Which",uz:"qaysi"},{en:"What",uz:"nima"}],a:0},
+{q:"The bird builds _______ nest in spring.",uz:"Qush bahorda _______ uyasini quradi.",opts:[{en:"its",uz:"uning (qushning)"},{en:"it's",uz:"bu (it is)"},{en:"their",uz:"ularning"}],a:0},
+{q:"_______ my glasses? – On your nose.",uz:"_______ mening ko'zoynaklarim? – Burningda.",opts:[{en:"Where is",uz:"qayerda (birlik)"},{en:"Where are",uz:"qayerda (ko'plik)"},{en:"Where am",uz:"qayerdaman"}],a:1},
+{q:"She _______ eats junk food. (0%)",uz:"U _______ zararli ovqat yemaydi.",opts:[{en:"always",uz:"har doim"},{en:"usually",uz:"odatda"},{en:"never",uz:"hech qachon"}],a:2},
+{q:"_______ your mother cook dinner?",uz:"_______ onang kechki ovqat pishiradi?",opts:[{en:"Do",uz:"(siz/ular/biz)"},{en:"Is",uz:"(to be)"},{en:"Does",uz:"(u/ona)"}],a:2},
+{q:"The movie is _______.",uz:"Film _______ .",opts:[{en:"boring",uz:"zerikarli"},{en:"boringly",uz:"zerikarli tarzda"},{en:"bored",uz:"zerikkan"}],a:0},
+{q:"My parents love _______ new house.",uz:"Ota-onam _______ yangi uyni yaxshi ko'radilar.",opts:[{en:"his",uz:"uning (erkak)"},{en:"her",uz:"uning (ayol)"},{en:"their",uz:"ularning"}],a:2},
+{q:"_______ your cousins live near you?",uz:"_______ amakivachchalaringiz sizga yaqin yashaydimi?",opts:[{en:"Does",uz:"(birlik)"},{en:"Do",uz:"(ko'plik)"},{en:"Is",uz:"(to be)"}],a:1},
+{q:"Correct sentence:",uz:"To'g'ri gapni tanlang.",opts:[{en:"He sometimes is late.",uz:""},{en:"He is sometimes late.",uz:"✓ To'g'ri"},{en:"Sometimes he is late.",uz:""}],a:1},
+{q:"He _______ goes to the gym. (about 90%)",uz:"U _______ sport zaliga boradi.",opts:[{en:"never",uz:"hech qachon"},{en:"rarely",uz:"kamdan-kam"},{en:"usually",uz:"odatda"}],a:2},
+{q:"_______ touch that! It's hot.",uz:"_______ unga teg. Issiq.",opts:[{en:"Not",uz:"emas"},{en:"Don't",uz:"qilma"},{en:"No",uz:"yo'q"}],a:1},
+{q:"This is my _______ bag.",uz:"Bu mening _______ sumkam.",opts:[{en:"sister",uz:"opa/singil"},{en:"sister's",uz:"opaning/singilning"},{en:"sisters'",uz:"opalar/singillar (ko'plik)"}],a:1},
+{q:"The weather is _______ today.",uz:"Bugun havo _______ .",opts:[{en:"nice",uz:"yaxshi"},{en:"nicely",uz:"yaxshi tarzda"},{en:"nicest",uz:"eng yaxshi"}],a:0},
+{q:"They _______ watch TV in the morning.",uz:"Ular ertalab televizor _______ ko'rishadi.",opts:[{en:"doesn't",uz:"(birlik inkor)"},{en:"don't",uz:"(ko'plik inkor)"},{en:"not",uz:"emas"}],a:1},
+{q:"_______ your teachers nice?",uz:"_______ o'qituvchilaringiz mehribon?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:2},
+{q:"This is my new phone. Do you like _______?",uz:"Bu mening yangi telefonim. Sizga _______ yoqadimi?",opts:[{en:"it",uz:"uni"},{en:"them",uz:"ularni"},{en:"him",uz:"uni (erkak)"}],a:0},
+{q:"_______ wrote this letter? – My uncle.",uz:"_______ bu xatni yozdi? – Amakim.",opts:[{en:"Whom",uz:"kimga"},{en:"Who",uz:"kim"},{en:"What",uz:"nima"}],a:1},
+{q:"_______ do you say 'hello' in Spanish? – 'Hola.'",uz:"Ispan tilida 'salom' _______ deyiladi? – 'Hola.'",opts:[{en:"Why",uz:"nega"},{en:"How",uz:"qanday"},{en:"Where",uz:"qayerda"}],a:1},
+{q:"We _______ happy with the result.",uz:"Biz natijadan _______ mamnunmiz.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"biz"}],a:2},
+{q:"_______ shoes over there are expensive.",uz:"Ana u yerdagi _______ poyabzallar qimmat.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"Those",uz:"anavilar"}],a:2},
+{q:"He _______ Spanish at school.",uz:"U maktabda ispan tilini _______.",opts:[{en:"study",uz:"o'qiydi (ko'plik)"},{en:"studies",uz:"o'qiydi (birlik)"},{en:"studys",uz:"(noto'g'ri)"}],a:1},
+{q:"Please call us. We need _______.",uz:"Iltimos, bizga qo'ng'iroq qiling. Biz _______ kerak.",opts:[{en:"your",uz:"sizning"},{en:"you",uz:"sizni"},{en:"yours",uz:"sizniki"}],a:1},
+{q:"_______ old is your grandmother?",uz:"Buvingiz _______ yoshda?",opts:[{en:"How",uz:"qanchalik (How old)"},{en:"What",uz:"nima"},{en:"Who",uz:"kim"}],a:0},
+{q:"The soup _______ hot.",uz:"Sho'rva _______ issiq.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:1},
+{q:"She _______ her hair every day.",uz:"U har kuni sochini _______.",opts:[{en:"wash",uz:"yuvadi (ko'plik)"},{en:"washs",uz:"(noto'g'ri)"},{en:"washes",uz:"yuvadi (birlik)"}],a:2},
+{q:"They have a daughter. _______ name is Lola.",uz:"Ularning qizi bor. _______ ismi Lola.",opts:[{en:"His",uz:"uning (erkak)"},{en:"Her",uz:"uning (ayol)"},{en:"Their",uz:"ularning"}],a:1},
+{q:"This is my _______ bike.",uz:"Bu mening _______ velosipedi.",opts:[{en:"brother",uz:"aka/uka"},{en:"brother's",uz:"akaning/ukaning"},{en:"brothers'",uz:"akalarning/ukalarning"}],a:1},
+{q:"_______ the light. It's dark here.",uz:"_______ yorug'lik. Bu yer qorong'i.",opts:[{en:"Turn on",uz:"yoq (buyruq)"},{en:"Turns on",uz:"yoqadi"},{en:"To turn on",uz:"yoqmoq"}],a:0},
+
+// ═══ ROUND 2 (Q51–100) ═══
+{q:"I have three _______ in my bag.",uz:"Mening sumkamda uchta _______ bor.",opts:[{en:"pen",uz:"qalam"},{en:"pens",uz:"qalamlar"},{en:"pennes",uz:"(noto'g'ri)"}],a:1},
+{q:"She wore a _______ dress.",uz:"U _______ ko'ylak kiygan edi.",opts:[{en:"blue long beautiful",uz:"ko'k uzun chiroyli"},{en:"beautiful long blue",uz:"chiroyli uzun ko'k"},{en:"long blue beautiful",uz:"uzun ko'k chiroyli"}],a:1},
+{q:"_______ sugar do you need? – One spoon.",uz:"Sizga _______ shakar kerak? – Bir qoshiq.",opts:[{en:"How many",uz:"nechta (sanoqli)"},{en:"How much",uz:"qancha (sanoqsiz)"},{en:"How long",uz:"qancha vaqt"}],a:1},
+{q:"We have a garden. _______ flowers are lovely.",uz:"Bizning bog'imiz bor. _______ gullari chiroyli.",opts:[{en:"Its",uz:"uning (bog'ning)"},{en:"It's",uz:"bu (it is)"},{en:"Our",uz:"bizning"}],a:2},
+{q:"_______ your parents at work?",uz:"_______ ota-onang ishda?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:2},
+{q:"That _______ is very old.",uz:"Anavi _______ juda eski.",opts:[{en:"building",uz:"bino"},{en:"buildings",uz:"binolar"},{en:"buildinges",uz:"(noto'g'ri)"}],a:0},
+{q:"My father _______ to work by train.",uz:"Otam ishga poyezdda _______.",opts:[{en:"go",uz:"boradi (ko'plik)"},{en:"goes",uz:"boradi (birlik)"},{en:"gos",uz:"(noto'g'ri)"}],a:1},
+{q:"_______ apples are sweet.",uz:"_______ olmalar shirin.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"These",uz:"bular"}],a:2},
+{q:"I _______ eat pizza. Maybe twice a year.",uz:"Men _______ pizza yeyman. Yiliga ikki marta.",opts:[{en:"always",uz:"har doim"},{en:"rarely",uz:"kamdan-kam"},{en:"every day",uz:"har kuni"}],a:1},
+{q:"My sister and I _______ singers.",uz:"Mening singlim va men _______ qo'shiqchilarmiz.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"biz"}],a:2},
+{q:"Those _______ are very noisy.",uz:"Ana u _______ lar juda shovqinli.",opts:[{en:"baby",uz:"chaqaloq"},{en:"babys",uz:"(noto'g'ri)"},{en:"babies",uz:"chaqaloqlar"}],a:2},
+{q:"Can you pass me _______ book near the window?",uz:"Deraza yonidagi _______ kitobni uzata olasizmi?",opts:[{en:"this",uz:"bu"},{en:"these",uz:"bular"},{en:"that",uz:"anavi"}],a:2},
+{q:"_______ pen is this? – It's mine.",uz:"_______ qalam? – Meniki.",opts:[{en:"Who",uz:"kim"},{en:"Whose",uz:"kimning"},{en:"Which",uz:"qaysi"}],a:1},
+{q:"The tree loses _______ leaves in autumn.",uz:"Daraxt kuzda _______ barglarini to'kadi.",opts:[{en:"its",uz:"uning (daraxtning)"},{en:"it's",uz:"bu (it is)"},{en:"their",uz:"ularning"}],a:0},
+{q:"_______ my socks? – In the drawer.",uz:"_______ mening paypoqlarim? – Tortmada.",opts:[{en:"Where is",uz:"qayerda (birlik)"},{en:"Where are",uz:"qayerda (ko'plik)"},{en:"Where am",uz:"qayerdaman"}],a:1},
+{q:"He _______ forgets my birthday. (100%)",uz:"U mening tug'ilgan kunimni _______ unutadi.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"sometimes",uz:"ba'zida"}],a:0},
+{q:"_______ your sister play the piano?",uz:"_______ opang/singling pianino chaladi?",opts:[{en:"Do",uz:"(siz/ular/biz)"},{en:"Is",uz:"(to be)"},{en:"Does",uz:"(u)"}],a:2},
+{q:"This room is very _______.",uz:"Bu xona juda _______ .",opts:[{en:"quiet",uz:"tinch"},{en:"quietly",uz:"tinch tarzda"},{en:"quietness",uz:"tinchlik"}],a:0},
+{q:"My grandparents love _______ garden.",uz:"Bobom va buvim _______ bog'ni yaxshi ko'radilar.",opts:[{en:"his",uz:"uning (erkak)"},{en:"her",uz:"uning (ayol)"},{en:"their",uz:"ularning"}],a:2},
+{q:"_______ your neighbors speak English?",uz:"_______ qo'shnilaringiz ingliz tilida gaplashadimi?",opts:[{en:"Does",uz:"(birlik)"},{en:"Do",uz:"(ko'plik)"},{en:"Is",uz:"(to be)"}],a:1},
+{q:"Correct word order:",uz:"To'g'ri so'z tartibini tanlang.",opts:[{en:"They often are tired.",uz:""},{en:"They are often tired.",uz:"✓ To'g'ri"},{en:"Often they are tired.",uz:""}],a:1},
+{q:"She _______ drinks coffee. (about 50%)",uz:"U _______ kofe ichadi.",opts:[{en:"never",uz:"hech qachon"},{en:"sometimes",uz:"ba'zida"},{en:"always",uz:"har doim"}],a:1},
+{q:"_______ be late for class.",uz:"Darsga _______ kechik.",opts:[{en:"Not",uz:"emas"},{en:"Don't",uz:"qilma"},{en:"No",uz:"yo'q"}],a:1},
+{q:"That is my _______ hat.",uz:"Bu mening _______ qalpog'i.",opts:[{en:"uncle",uz:"amaki/tog'a"},{en:"uncle's",uz:"amakining/tog'aning"},{en:"uncles'",uz:"amakilarning/tog'alarning"}],a:1},
+{q:"The test was _______.",uz:"Test _______ edi.",opts:[{en:"easy",uz:"oson"},{en:"easily",uz:"osonlik bilan"},{en:"easiness",uz:"osonlik"}],a:0},
+{q:"He _______ like apples.",uz:"U olmalarni _______ yoqtiradi.",opts:[{en:"doesn't",uz:"(birlik inkor)"},{en:"don't",uz:"(ko'plik inkor)"},{en:"not",uz:"emas"}],a:0},
+{q:"_______ the children ready?",uz:"_______ bolalar tayyor?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:2},
+{q:"I like this song. Sing _______ again.",uz:"Menga bu qo'shiq yoqadi. _______ yana kuyla.",opts:[{en:"it",uz:"uni"},{en:"them",uz:"ularni"},{en:"her",uz:"uni (ayol)"}],a:0},
+{q:"_______ broke the window? – The boy next door.",uz:"_______ derazani sindirdi? – Qo'shni bola.",opts:[{en:"Whom",uz:"kimga"},{en:"Who",uz:"kim"},{en:"What",uz:"nima"}],a:1},
+{q:"_______ do you say 'goodbye' in Italian? – 'Ciao.'",uz:"Italyan tilida 'xayr' _______ deyiladi? – 'Ciao.'",opts:[{en:"Why",uz:"nega"},{en:"How",uz:"qanday"},{en:"Where",uz:"qayerda"}],a:1},
+{q:"You _______ my best friend.",uz:"Sen _______ eng yaxshi do'stimsan.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"sen/siz"}],a:2},
+{q:"_______ bag on the chair is brown.",uz:"Kreslodagi _______ sumka jigarrang.",opts:[{en:"These",uz:"bular"},{en:"Those",uz:"anavilar"},{en:"That",uz:"anavi"}],a:2},
+{q:"We _______ dinner at 8 p.m. every day.",uz:"Biz har kuni kechki ovqatni soat 8 da _______ yeymiz.",opts:[{en:"eat",uz:"yeymiz"},{en:"eats",uz:"yeydi"},{en:"eates",uz:"(noto'g'ri)"}],a:0},
+{q:"I see the children. Please call _______.",uz:"Men bolalarni ko'ryapman. Iltimos, _______ chaqir.",opts:[{en:"they",uz:"ular"},{en:"them",uz:"ularni"},{en:"their",uz:"ularning"}],a:1},
+{q:"_______ books do you read per month?",uz:"Siz oyiga _______ kitob o'qiysiz?",opts:[{en:"How much",uz:"qancha (sanoqsiz)"},{en:"How many",uz:"nechta (sanoqli)"},{en:"How often",uz:"qanchalik tez-tez"}],a:1},
+{q:"The shops _______ closed on Sundays.",uz:"Do'konlar yakshanba kunlari _______ yopiq.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:2},
+{q:"She _______ her hands before eating.",uz:"U ovqatdan oldin qo'llarini _______.",opts:[{en:"wash",uz:"yuvadi (ko'plik)"},{en:"washs",uz:"(noto'g'ri)"},{en:"washes",uz:"yuvadi (birlik)"}],a:2},
+{q:"I have a cat. _______ eyes are green.",uz:"Mening mushugim bor. _______ ko'zlari yashil.",opts:[{en:"His",uz:"uning (erkak)"},{en:"Her",uz:"uning (ayol)"},{en:"Its",uz:"uning (mushukning)"}],a:2},
+{q:"This is my _______ car.",uz:"Bu mening _______ mashinasi.",opts:[{en:"parents",uz:"ota-ona"},{en:"parent's",uz:"ota-onaning (birlik)"},{en:"parents'",uz:"ota-onalarning (ko'plik egalik)"}],a:2},
+{q:"_______ your shoes. It's raining.",uz:"_______ poyabzalingni. Yomg'ir yog'yapti.",opts:[{en:"Put on",uz:"kiying (buyruq)"},{en:"Puts on",uz:"kiyadi"},{en:"To put on",uz:"kiymoq"}],a:0},
+{q:"I see two _______ in the street.",uz:"Men ko'chada ikki _______ ko'raman.",opts:[{en:"man",uz:"erkak"},{en:"mans",uz:"(noto'g'ri)"},{en:"men",uz:"erkaklar"}],a:2},
+{q:"She bought a _______ sofa.",uz:"U _______ divan sotib oldi.",opts:[{en:"comfortable big brown",uz:"qulay katta jigarrang"},{en:"brown big comfortable",uz:"jigarrang katta qulay"},{en:"big comfortable brown",uz:"katta qulay jigarrang"}],a:2},
+{q:"_______ time do you spend on homework?",uz:"Uy vazifasiga _______ vaqt sarflaysiz?",opts:[{en:"How many",uz:"nechta"},{en:"How much",uz:"qancha"},{en:"How long",uz:"qancha vaqt"}],a:1},
+{q:"The company has _______ office. _______ location is great.",uz:"Kompaniyaning _______ ofisi bor. _______ joylashuvi ajoyib.",opts:[{en:"Its",uz:"uning"},{en:"It's",uz:"bu (it is)"},{en:"Their",uz:"ularning"}],a:0},
+{q:"_______ the bus stop near here?",uz:"_______ avtobus bekati bu yerga yaqin?",opts:[{en:"Is",uz:"(birlik)"},{en:"Are",uz:"(ko'plik)"},{en:"Am",uz:"men"}],a:0},
+{q:"That _______ is very tall.",uz:"Anavi _______ juda baland.",opts:[{en:"tree",uz:"daraxt"},{en:"trees",uz:"daraxtlar"},{en:"treees",uz:"(noto'g'ri)"}],a:0},
+{q:"My mother _______ coffee in the evening.",uz:"Onam kechqurun kofe _______.",opts:[{en:"drink",uz:"ichadi (ko'plik)"},{en:"drinks",uz:"ichadi (birlik)"},{en:"drinkes",uz:"(noto'g'ri)"}],a:1},
+{q:"_______ flowers smell wonderful.",uz:"_______ gullar ajoyib hidlaydi.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"These",uz:"bular"}],a:2},
+{q:"I _______ eat fast food. Every day.",uz:"Men _______ tez tayyor ovqat yeyman. Har kuni.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"seldom",uz:"kamdan-kam"}],a:0},
+{q:"John and Mary _______ married.",uz:"Jon va Meri _______ turmush qurgan.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:2},
+
+// ═══ ROUND 3 (Q101–150) ═══
+{q:"Those _______ are expensive.",uz:"Ana u _______ qimmat.",opts:[{en:"watch",uz:"soat"},{en:"watchs",uz:"(noto'g'ri)"},{en:"watches",uz:"soatlar"}],a:2},
+{q:"Look at _______ picture on the wall.",uz:"Devordagi _______ rasmga qarang.",opts:[{en:"these",uz:"bular"},{en:"those",uz:"anavilar"},{en:"that",uz:"anavi"}],a:2},
+{q:"_______ jacket is this? – It's Anna's.",uz:"_______ ko'ylagi? – Bu Annaniki.",opts:[{en:"Whose",uz:"kimning"},{en:"Which",uz:"qaysi"},{en:"What",uz:"nima"}],a:0},
+{q:"The dog chases _______ tail.",uz:"It _______ dumini quvadi.",opts:[{en:"its",uz:"uning (itning)"},{en:"it's",uz:"bu (it is)"},{en:"their",uz:"ularning"}],a:0},
+{q:"_______ my headphones? – On the desk.",uz:"_______ mening naushniklarim? – Stolda.",opts:[{en:"Where is",uz:"qayerda (birlik)"},{en:"Where are",uz:"qayerda (ko'plik)"},{en:"Where am",uz:"qayerdaman"}],a:1},
+{q:"She _______ eats vegetables. (0%)",uz:"U _______ sabzavot yemaydi.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"usually",uz:"odatda"}],a:1},
+{q:"_______ your father work on Saturdays?",uz:"_______ otangiz shanba kuni ishlaydi?",opts:[{en:"Do",uz:"(siz/ular/biz)"},{en:"Is",uz:"(to be)"},{en:"Does",uz:"(u)"}],a:2},
+{q:"This city is very _______.",uz:"Bu shahar juda _______ .",opts:[{en:"noisy",uz:"shovqinli"},{en:"noisily",uz:"shovqinli tarzda"},{en:"noisiness",uz:"shovqinlilik"}],a:0},
+{q:"My sister loves _______ children.",uz:"Mening singlim _______ bolalarini yaxshi ko'radi.",opts:[{en:"his",uz:"uning (erkak)"},{en:"her",uz:"uning (ayol)"},{en:"our",uz:"bizning"}],a:1},
+{q:"_______ your dogs bark a lot?",uz:"_______ itlaringiz ko'p hurishadimi?",opts:[{en:"Does",uz:"(birlik)"},{en:"Do",uz:"(ko'plik)"},{en:"Is",uz:"(to be)"}],a:1},
+{q:"Correct sentence:",uz:"To'g'ri gapni tanlang.",opts:[{en:"We rarely eat out.",uz:"✓ To'g'ri"},{en:"We eat rarely out.",uz:""},{en:"Rarely we eat out.",uz:""}],a:0},
+{q:"He _______ helps his mother. (about 70%)",uz:"U onasiga _______ yordam beradi.",opts:[{en:"never",uz:"hech qachon"},{en:"rarely",uz:"kamdan-kam"},{en:"often",uz:"tez-tez"}],a:2},
+{q:"_______ talk during the movie.",uz:"Film vaqtida _______ gaplash.",opts:[{en:"Not",uz:"emas"},{en:"Don't",uz:"qilma"},{en:"No",uz:"yo'q"}],a:1},
+{q:"That is my _______ book.",uz:"Bu mening _______ kitobim.",opts:[{en:"teacher",uz:"o'qituvchi"},{en:"teacher's",uz:"o'qituvchining"},{en:"teachers'",uz:"o'qituvchilarning"}],a:1},
+{q:"The instructions are _______.",uz:"Ko'rsatmalar _______ .",opts:[{en:"clear",uz:"tushunarli"},{en:"clearly",uz:"tushunarli tarzda"},{en:"clearance",uz:"ruxsat"}],a:0},
+{q:"She _______ like coffee.",uz:"U kofeni _______ yoqtiradi.",opts:[{en:"doesn't",uz:"(birlik inkor)"},{en:"don't",uz:"(ko'plik inkor)"},{en:"not",uz:"emas"}],a:0},
+{q:"_______ your phone charged?",uz:"_______ telefoningiz zaryadlangan?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:0},
+{q:"I have a problem. Please help _______.",uz:"Mening muammom bor. Iltimos, _______ yordam bering.",opts:[{en:"I",uz:"men"},{en:"me",uz:"menga"},{en:"my",uz:"mening"}],a:1},
+{q:"_______ is knocking at the door? – The postman.",uz:"_______ eshikni taqillatyapti? – Pochtachi.",opts:[{en:"Whom",uz:"kimga"},{en:"Who",uz:"kim"},{en:"What",uz:"nima"}],a:1},
+{q:"_______ do you cook rice? – Boil it for 15 minutes.",uz:"Guruchni _______ pishirasiz? – 15 daqiqa qaynatasiz.",opts:[{en:"Why",uz:"nega"},{en:"How",uz:"qanday"},{en:"Where",uz:"qayerda"}],a:1},
+{q:"It _______ cold today.",uz:"Bugun hava _______ sovuq.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:1},
+{q:"_______ chairs in the corner are old.",uz:"Burchakdagi _______ stullar eski.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"Those",uz:"anavilar"}],a:2},
+{q:"He _______ English very well.",uz:"U ingliz tilini juda yaxshi _______ gapiradi.",opts:[{en:"speak",uz:"gapiradi (ko'plik)"},{en:"speaks",uz:"gapiradi (birlik)"},{en:"speakes",uz:"(noto'g'ri)"}],a:1},
+{q:"The baby is crying. Please hold _______.",uz:"Chaqaloq yig'layapti. Iltimos, _______ ushlang.",opts:[{en:"him",uz:"uni (erkak)"},{en:"his",uz:"uning"},{en:"he",uz:"u (bosh kelishik)"}],a:0},
+{q:"_______ students are in your class?",uz:"Sizning sinfingizda _______ o'quvchi bor?",opts:[{en:"How much",uz:"qancha (sanoqsiz)"},{en:"How many",uz:"nechta (sanoqli)"},{en:"How long",uz:"qancha vaqt"}],a:1},
+{q:"My keys _______ on the table.",uz:"Mening kalitlarim stol ustida _______.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:2},
+{q:"She _______ her teeth after breakfast.",uz:"U nonushtadan keyin tishlarini _______.",opts:[{en:"brush",uz:"yuvadi (ko'plik)"},{en:"brushs",uz:"(noto'g'ri)"},{en:"brushes",uz:"yuvadi (birlik)"}],a:2},
+{q:"We have a dog. _______ name is Rex.",uz:"Bizning itimiz bor. _______ ismi Reks.",opts:[{en:"His",uz:"uning (erkak)"},{en:"Her",uz:"uning (ayol)"},{en:"Its",uz:"uning (itning)"}],a:0},
+{q:"This is my _______ house.",uz:"Bu mening _______ uyi.",opts:[{en:"aunt",uz:"xola/amma"},{en:"aunt's",uz:"xolaning/ammaning"},{en:"aunts'",uz:"xolalarning/ammalarning"}],a:1},
+{q:"_______ the TV. I want to watch news.",uz:"_______ televizorni. Men yangiliklarni ko'rmoqchiman.",opts:[{en:"Turn on",uz:"yoq (buyruq)"},{en:"Turns on",uz:"yoqadi"},{en:"To turn on",uz:"yoqmoq"}],a:0},
+{q:"I caught three _______ in the river.",uz:"Men daryoda uchta _______ tutdim.",opts:[{en:"fish",uz:"baliq (birlik/ko'plik bir xil)"},{en:"fishes",uz:"baliqlar (turlari)"},{en:"fishs",uz:"(noto'g'ri)"}],a:0},
+{q:"He wore a _______ shirt.",uz:"U _______ ko'ylak kiygan edi.",opts:[{en:"cotton white nice",uz:"paxta oq chiroyli"},{en:"nice white cotton",uz:"chiroyli oq paxta"},{en:"white nice cotton",uz:"oq chiroyli paxta"}],a:1},
+{q:"_______ sugar is in this cake?",uz:"Bu tortda _______ shakar bor?",opts:[{en:"How many",uz:"nechta"},{en:"How much",uz:"qancha"},{en:"How often",uz:"qanchalik tez-tez"}],a:1},
+{q:"The school has a library. _______ books are new.",uz:"Maktabning kutubxonasi bor. _______ kitoblari yangi.",opts:[{en:"Its",uz:"uning (maktabning)"},{en:"It's",uz:"bu (it is)"},{en:"Their",uz:"ularning"}],a:0},
+{q:"_______ your mother at home?",uz:"_______ onang uyda?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:0},
+{q:"That _______ is broken.",uz:"Anavi _______ singan.",opts:[{en:"chair",uz:"stul"},{en:"chairs",uz:"stullar"},{en:"chaires",uz:"(noto'g'ri)"}],a:0},
+{q:"My uncle _______ fish every Friday.",uz:"Amakim har juma kuni baliq _______.",opts:[{en:"cook",uz:"pishiradi (ko'plik)"},{en:"cooks",uz:"pishiradi (birlik)"},{en:"cookes",uz:"(noto'g'ri)"}],a:1},
+{q:"_______ cookies are delicious.",uz:"_______ pechenyelar mazali.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"These",uz:"bular"}],a:2},
+{q:"I _______ drink soda. Once a month.",uz:"Men _______ gazlangan ichimlik ichaman. Oyiga bir marta.",opts:[{en:"always",uz:"har doim"},{en:"seldom",uz:"kamdan-kam"},{en:"every day",uz:"har kuni"}],a:1},
+{q:"Paul and I _______ colleagues.",uz:"Pol va men _______ hamkasblarmiz.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"biz"}],a:2},
+{q:"Those _______ are very cute.",uz:"Ana u _______ juda yoqimli.",opts:[{en:"puppy",uz:"kuchuk"},{en:"puppys",uz:"(noto'g'ri)"},{en:"puppies",uz:"kuchuklar"}],a:2},
+{q:"Can you hand me _______ pen over there?",uz:"U yerdagi _______ qalamni menga uzata olasizmi?",opts:[{en:"this",uz:"bu"},{en:"these",uz:"bular"},{en:"that",uz:"anavi"}],a:2},
+{q:"_______ phone is ringing? – Mine.",uz:"_______ telefoni jiringlayapti? – Meniki.",opts:[{en:"Who",uz:"kim"},{en:"Whose",uz:"kimning"},{en:"Which",uz:"qaysi"}],a:1},
+{q:"The cat drinks _______ milk.",uz:"Mushuk _______ sutini ichadi.",opts:[{en:"its",uz:"uning (mushukning)"},{en:"it's",uz:"bu (it is)"},{en:"their",uz:"ularning"}],a:0},
+{q:"_______ my sneakers? – Under the bed.",uz:"_______ mening krossovkalarim? – Karavot ostida.",opts:[{en:"Where is",uz:"qayerda (birlik)"},{en:"Where are",uz:"qayerda (ko'plik)"},{en:"Where am",uz:"qayerdaman"}],a:1},
+{q:"He _______ eats breakfast. (100% of the time)",uz:"U _______ nonushta qiladi.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"sometimes",uz:"ba'zida"}],a:0},
+{q:"_______ your brothers play football?",uz:"_______ akalaringiz/ukalaringiz futbol o'ynaydi?",opts:[{en:"Do",uz:"(ko'plik)"},{en:"Does",uz:"(birlik)"},{en:"Is",uz:"(to be)"}],a:0},
+{q:"The homework is _______.",uz:"Uy vazifasi _______ .",opts:[{en:"simple",uz:"sodda"},{en:"simply",uz:"sodda tarzda"},{en:"simplicity",uz:"soddalik"}],a:0},
+{q:"My grandparents love _______ garden.",uz:"Bobom va buvim _______ bog'ni yaxshi ko'radilar.",opts:[{en:"his",uz:"uning (erkak)"},{en:"her",uz:"uning (ayol)"},{en:"their",uz:"ularning"}],a:2},
+{q:"_______ the shop open on Sundays?",uz:"_______ do'kon yakshanba kuni ochiq?",opts:[{en:"Does",uz:"(yordamchi fe'l)"},{en:"Is",uz:"(to be)"},{en:"Do",uz:"(yordamchi fe'l)"}],a:1},
+
+// ═══ ROUND 4 (Q151–200) ═══
+{q:"Correct order:",uz:"To'g'ri so'z tartibini tanlang.",opts:[{en:"She usually arrives early.",uz:"✓ To'g'ri"},{en:"She arrives usually early.",uz:""},{en:"Usually she arrives early.",uz:""}],a:0},
+{q:"He _______ calls me. (about 80%)",uz:"U menga _______ qo'ng'iroq qiladi.",opts:[{en:"never",uz:"hech qachon"},{en:"rarely",uz:"kamdan-kam"},{en:"usually",uz:"odatda"}],a:2},
+{q:"_______ eat too much sugar.",uz:"_______ juda ko'p shakar ye.",opts:[{en:"Not",uz:"emas"},{en:"Don't",uz:"qilma"},{en:"No",uz:"yo'q"}],a:1},
+{q:"That is my _______ car.",uz:"Bu mening _______ mashinasi.",opts:[{en:"dad",uz:"dada"},{en:"dad's",uz:"dadaning"},{en:"dads'",uz:"dadalarning"}],a:1},
+{q:"The water is _______.",uz:"Suv _______ .",opts:[{en:"clean",uz:"toza"},{en:"cleanly",uz:"toza tarzda"},{en:"cleanness",uz:"tozalik"}],a:0},
+{q:"I _______ understand this question.",uz:"Men bu savolni _______ tushunaman.",opts:[{en:"doesn't",uz:"(birlik inkor)"},{en:"don't",uz:"(ko'plik inkor)"},{en:"not",uz:"emas"}],a:1},
+{q:"_______ your answers correct?",uz:"_______ javoblaringiz to'g'ri?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:2},
+{q:"This is my new bike. Look at _______.",uz:"Bu mening yangi velosipedim. _______ qarang.",opts:[{en:"it",uz:"uni"},{en:"them",uz:"ularni"},{en:"him",uz:"uni (erkak)"}],a:0},
+{q:"_______ is your favorite actor? – Brad Pitt.",uz:"_______ sizning sevimli aktyoringiz? – Bred Pitt.",opts:[{en:"Whom",uz:"kimga"},{en:"Who",uz:"kim"},{en:"What",uz:"nima"}],a:1},
+{q:"_______ do you make an omelette? – Fry eggs with salt.",uz:"Omletni _______ tayyorlaysiz? – Tuxumni tuz bilan qovurasiz.",opts:[{en:"Why",uz:"nega"},{en:"How",uz:"qanday"},{en:"Where",uz:"qayerda"}],a:1},
+{q:"You _______ very kind.",uz:"Sen _______ juda mehribon.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"sen/siz"}],a:2},
+{q:"_______ book in my hand is new.",uz:"Mening qo'limdagi _______ kitob yangi.",opts:[{en:"These",uz:"bular"},{en:"Those",uz:"anavilar"},{en:"This",uz:"bu"}],a:2},
+{q:"We _______ lunch at 12:30.",uz:"Biz tushlikni soat 12:30 da _______ qilamiz.",opts:[{en:"have",uz:"qilamiz (yeymiz)"},{en:"has",uz:"qiladi (birlik)"},{en:"haves",uz:"(noto'g'ri)"}],a:0},
+{q:"The students are noisy. Please tell _______ to be quiet.",uz:"O'quvchilar shovqinli. Iltimos, _______ jim bo'lishlarini ayting.",opts:[{en:"they",uz:"ular"},{en:"them",uz:"ularga"},{en:"their",uz:"ularning"}],a:1},
+{q:"_______ milk do you want? – A little.",uz:"Siz _______ sut xohlaysiz? – Ozgina.",opts:[{en:"How many",uz:"nechta"},{en:"How much",uz:"qancha"},{en:"How long",uz:"qancha vaqt"}],a:1},
+{q:"The windows _______ open.",uz:"Derazalar _______ ochiq.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:2},
+{q:"He _______ his car every Sunday.",uz:"U har yakshanba kuni mashinasini _______.",opts:[{en:"wash",uz:"yuvadi (ko'plik)"},{en:"washs",uz:"(noto'g'ri)"},{en:"washes",uz:"yuvadi (birlik)"}],a:2},
+{q:"The company has a new manager. _______ name is Mr. Green.",uz:"Kompaniyaning yangi menejeri bor. _______ ismi janob Grin.",opts:[{en:"His",uz:"uning (erkak)"},{en:"Her",uz:"uning (ayol)"},{en:"Their",uz:"ularning"}],a:0},
+{q:"This is my _______ bag.",uz:"Bu mening _______ sumkam.",opts:[{en:"friend",uz:"do'st"},{en:"friend's",uz:"do'stning"},{en:"friends'",uz:"do'stlarning"}],a:1},
+{q:"_______ your coat. It's cold outside.",uz:"_______ paltoningni. Tashqarida sovuq.",opts:[{en:"Put on",uz:"kiying (buyruq)"},{en:"Puts on",uz:"kiyadi"},{en:"To put on",uz:"kiymoq"}],a:0},
+{q:"I saw two _______ at the zoo.",uz:"Men hayvonot bog'ida ikki _______ ko'rdim.",opts:[{en:"fox",uz:"tulki"},{en:"foxs",uz:"(noto'g'ri)"},{en:"foxes",uz:"tulkilar"}],a:2},
+{q:"She has a _______ voice.",uz:"Uning _______ ovozi bor.",opts:[{en:"beautiful soft",uz:"chiroyli yumshoq"},{en:"soft beautiful",uz:"yumshoq chiroyli"},{en:"beautiful soft lovely",uz:"chiroyli yumshoq yoqimli"}],a:0},
+{q:"_______ bread do we have? – Two slices.",uz:"Bizda _______ non bor? – Ikki tilim.",opts:[{en:"How many",uz:"nechta"},{en:"How much",uz:"qancha"},{en:"How long",uz:"qancha vaqt"}],a:1},
+{q:"The bird built _______ nest in our garden.",uz:"Qush o'z uyasini bizning bog'imizda qurdi.",opts:[{en:"its",uz:"uning (qushning)"},{en:"it's",uz:"bu (it is)"},{en:"their",uz:"ularning"}],a:0},
+{q:"_______ the children at school?",uz:"_______ bolalar maktabda?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"(ko'plik)"}],a:2},
+{q:"That _______ is very high.",uz:"Anavi _______ juda baland.",opts:[{en:"mountain",uz:"tog'"},{en:"mountains",uz:"tog'lar"},{en:"montains",uz:"(noto'g'ri)"}],a:0},
+{q:"My brother _______ video games every night.",uz:"Akam/ukam har kecha video o'yinlarni _______ o'ynaydi.",opts:[{en:"play",uz:"o'ynaydi (ko'plik)"},{en:"plays",uz:"o'ynaydi (birlik)"},{en:"plaies",uz:"(noto'g'ri)"}],a:1},
+{q:"_______ shoes are very comfortable.",uz:"_______ poyabzallar juda qulay.",opts:[{en:"This",uz:"bu"},{en:"That",uz:"anavi"},{en:"These",uz:"bular"}],a:2},
+{q:"I _______ drink tea. Three times a day.",uz:"Men _______ choy ichaman. Kuniga uch marta.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"rarely",uz:"kamdan-kam"}],a:0},
+{q:"My parents _______ doctors.",uz:"Ota-onam _______ shifokorlar.",opts:[{en:"am",uz:"men"},{en:"is",uz:"u"},{en:"are",uz:"ular"}],a:2},
+{q:"Those _______ are delicious.",uz:"Ana u _______ mazali.",opts:[{en:"mango",uz:"mango"},{en:"mangoes",uz:"mangolar"},{en:"mangos",uz:"mangolar (variant)"}],a:1},
+{q:"Look at _______ stars tonight.",uz:"Bugun tunda _______ yulduzlarga qarang.",opts:[{en:"this",uz:"bu"},{en:"that",uz:"anavi"},{en:"those",uz:"anavilar"}],a:2},
+{q:"_______ bag is this? – My sister's.",uz:"_______ sumka? – Singlimniki.",opts:[{en:"Whose",uz:"kimning"},{en:"Which",uz:"qaysi"},{en:"What",uz:"nima"}],a:0},
+{q:"The baby drinks from _______ bottle.",uz:"Chaqaloq _______ shishasidan ichadi.",opts:[{en:"its",uz:"uning (chaqaloqning)"},{en:"it's",uz:"bu (it is)"},{en:"their",uz:"ularning"}],a:0},
+{q:"_______ my wallet? – In your pocket.",uz:"_______ mening hamyonim? – Cho'ntagingda.",opts:[{en:"Where is",uz:"qayerda (birlik)"},{en:"Where are",uz:"qayerda (ko'plik)"},{en:"Where am",uz:"qayerdaman"}],a:0},
+{q:"He _______ misses the bus. (0%)",uz:"U avtobusni _______ o'tkazib yubormaydi.",opts:[{en:"always",uz:"har doim"},{en:"never",uz:"hech qachon"},{en:"sometimes",uz:"ba'zida"}],a:1},
+{q:"_______ your mother like tea?",uz:"_______ onangiz choyni yoqtiradimi?",opts:[{en:"Do",uz:"(siz/ular/biz)"},{en:"Is",uz:"(to be)"},{en:"Does",uz:"(u)"}],a:2},
+{q:"This problem is _______.",uz:"Bu muammo _______ .",opts:[{en:"difficult",uz:"qiyin"},{en:"difficultly",uz:"qiyin tarzda"},{en:"difficulty",uz:"qiyinchilik"}],a:0},
+{q:"My aunt loves _______ cat.",uz:"Ammam/xolam _______ mushukini yaxshi ko'radi.",opts:[{en:"his",uz:"uning (erkak)"},{en:"her",uz:"uning (ayol)"},{en:"our",uz:"bizning"}],a:1},
+{q:"_______ your friends like concerts?",uz:"_______ do'stlaringiz konsertlarni yoqtiradimi?",opts:[{en:"Does",uz:"(birlik)"},{en:"Do",uz:"(ko'plik)"},{en:"Is",uz:"(to be)"}],a:1},
+{q:"Correct sentence:",uz:"To'g'ri gapni tanlang.",opts:[{en:"I never am late.",uz:""},{en:"I am never late.",uz:"✓ To'g'ri"},{en:"Never I am late.",uz:""}],a:1},
+{q:"She _______ wakes up early. (about 60%)",uz:"U _______ erta uyg'onadi.",opts:[{en:"never",uz:"hech qachon"},{en:"rarely",uz:"kamdan-kam"},{en:"often",uz:"tez-tez"}],a:2},
+{q:"_______ smoke here. It's forbidden.",uz:"Bu yerda _______ cheking. Taqiqlangan.",opts:[{en:"Not",uz:"emas"},{en:"Don't",uz:"qilma"},{en:"No",uz:"yo'q"}],a:1},
+{q:"This is my _______ uniform.",uz:"Bu mening _______ formam.",opts:[{en:"school",uz:"maktab"},{en:"school's",uz:"maktabning"},{en:"schools'",uz:"maktablarning"}],a:0},
+{q:"The soup is _______.",uz:"Sho'rva _______ .",opts:[{en:"tasty",uz:"mazali"},{en:"tastily",uz:"mazali tarzda"},{en:"tastiness",uz:"mazalilik"}],a:0},
+{q:"They _______ live in this city.",uz:"Ular bu shaharda _______ yashaydilar.",opts:[{en:"doesn't",uz:"(birlik inkor)"},{en:"don't",uz:"(ko'plik inkor)"},{en:"not",uz:"emas"}],a:1},
+{q:"_______ you tired?",uz:"_______ charchagan?",opts:[{en:"Is",uz:"(birlik)"},{en:"Am",uz:"men"},{en:"Are",uz:"sen/siz"}],a:2},
+{q:"I don't like this song. Turn _______ off.",uz:"Menga bu qo'shiq yoqmaydi. _______ o'chir.",opts:[{en:"it",uz:"uni"},{en:"them",uz:"ularni"},{en:"him",uz:"uni (erkak)"}],a:0},
+{q:"_______ wrote the novel '1984'? – George Orwell.",uz:"'1984' romanini _______ yozgan? – Jorj Oruell.",opts:[{en:"Whom",uz:"kimga"},{en:"Who",uz:"kim"},{en:"What",uz:"nima"}],a:1},
+{q:"_______ do you clean your room? – Every weekend.",uz:"Siz xonangizni _______ tozalaysiz? – Har hafta oxirida.",opts:[{en:"How often",uz:"qanchalik tez-tez"},{en:"How many",uz:"nechta"},{en:"How much",uz:"qancha"}],a:0},
+];
+
+const ROUND_RANGES=[[0,50],[50,100],[100,150],[150,200]];
+const ROUND_LABELS=['ROUND 1','ROUND 2','ROUND 3','ROUND 4'];
+const ROUND_TOPICS=['Be verb & basics','Articles & pronouns','Adverbs & frequency','Mixed grammar'];
+const ROUND_UZ=['Be fe\'li va asoslar','Maqolalar va olmoshlar','Ravishlar va chastota','Aralash grammatika'];
+
+let state={
+  name:'',round:0,passed:[false,false,false,false],
+  qIdx:0,score:0,totRight:0,totWrong:0,
+  violations:0,secs:0,timerInt:null,
+  active:false,violActive:false,cdInt:null,answers:[]
+};
+let activeQ=[];
+
+// SNOWFLAKES
+(function(){
+  const c=document.getElementById('flakes');
+  const s=['❄','❅','❆','·','•'];
+  for(let i=0;i<22;i++){
+    const f=document.createElement('div');f.className='flake';
+    f.textContent=s[Math.floor(Math.random()*s.length)];
+    f.style.cssText=`left:${Math.random()*100}%;font-size:${Math.random()*10+8}px;animation-duration:${Math.random()*14+10}s;animation-delay:${Math.random()*10}s`;
+    c.appendChild(f);
+  }
+})();
+
+function doLogin(){
+  const n=document.getElementById('pName').value.trim();
+  const p=document.getElementById('pPass').value;
+  const e=document.getElementById('loginErr');
+  if(!n){e.textContent='⚠ Iltimos, ismingizni kiriting';return;}
+  if(p!==_P){e.textContent='✕ Noto\'g\'ri parol';return;}
+  state.name=n;
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('platform').style.display='flex';
+  document.getElementById('avatarLetter').textContent=n[0].toUpperCase();
+  document.getElementById('dispName').textContent=n;
+  showRoundSel();
+}
+
+function showRoundSel(){
+  state.active=false;clearInterval(state.timerInt);
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('roundSel').style.display='flex';
+  renderRoundCards();
+}
+
+function renderRoundCards(){
+  const g=document.getElementById('rsGrid');
+  g.innerHTML=ROUND_RANGES.map((_,i)=>`
+    <div class="rs-card" onclick="startRound(${i})">
+      <div class="rs-num">R${i+1}</div>
+      <div class="rs-title">${ROUND_LABELS[i]}</div>
+      <div class="rs-range">${ROUND_TOPICS[i]}</div>
+      <div class="rs-range" style="color:rgba(232,244,248,.4);font-style:italic">${ROUND_UZ[i]}</div>
+      <div class="rs-range" style="margin-top:4px">Q${ROUND_RANGES[i][0]+1}–${ROUND_RANGES[i][1]} · 50 savol</div>
+      <span class="rs-badge ${state.passed[i]?'done':'pend'}">${state.passed[i]?'✓ Bajarildi':'→ Kutilmoqda'}</span>
+    </div>`).join('');
+}
+
+function startRound(r){
+  state.round=r;
+  document.getElementById('roundSel').style.display='none';
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('roundTag').textContent=ROUND_LABELS[r];
+  state.qIdx=0;state.score=0;state.answers=[];
+  updateStats();buildActiveQ(r);startTimer();doFS();renderQ();
+}
+
+function buildActiveQ(r){
+  const[s,e]=ROUND_RANGES[r];
+  const slice=ALL_Q.slice(s,e);
+  activeQ=shuffle(slice.map(q=>{
+    const correct=q.opts[q.a];
+    const shuffled=shuffle([...q.opts]);
+    return{q:q.q,uz:q.uz,opts:shuffled,a:shuffled.findIndex(o=>o.en===correct.en),correctEn:correct.en,correctUz:correct.uz};
+  }));
+}
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function renderQ(){
+  const c=document.getElementById('qContainer');
+  const q=activeQ[state.qIdx];
+  const total=activeQ.length;
+  const letters=['A','B','C'];
+  const dots=Array.from({length:total},(_,i)=>{
+    if(i<state.qIdx)return`<div class="dot ${state.answers[i]?'ok':'bad'}"></div>`;
+    if(i===state.qIdx)return`<div class="dot now"></div>`;
+    return`<div class="dot"></div>`;
+  }).join('');
+  const qEn=q.q.replace(/_+/g,`<span class="q-blank">_______</span>`);
+  const qUz=q.uz.replace(/_+/g,`<span style="border-bottom:1px dashed rgba(0,201,224,.5);color:rgba(0,201,224,.7);padding:0 4px">_______</span>`);
+  const opts=q.opts.map((o,i)=>`
+    <div class="opt" onclick="answer(${i})">
+      <div class="opt-letter">${letters[i]}</div>
+      <div class="opt-inner">
+        <span class="opt-en">${o.en}</span>
+        ${o.uz?`<span class="opt-uz">${o.uz}</span>`:''}
+      </div>
+    </div>`).join('');
+  c.innerHTML=`<div class="q-card">
+    <div class="q-top">
+      <div>
+        <div class="q-num">SAVOL / QUESTION</div>
+        <div class="q-counter">${state.qIdx+1}<span>/${total}</span></div>
+      </div>
+      <div class="progress-dots">${dots}</div>
+    </div>
+    <div class="q-body">
+      <div class="q-text">${qEn}</div>
+      <div class="uzb-banner">
+        <div class="uzb-label">🇺🇿 O'zbek tarjimasi</div>
+        ${qUz}
+      </div>
+      <div class="opts">${opts}</div>
+    </div>
+  </div>`;
+}
+
+function answer(idx){
+  const q=activeQ[state.qIdx];
+  const ok=idx===q.a;
+  state.answers.push(ok);
+  if(ok){state.score++;state.totRight++;}else state.totWrong++;
+  updateStats();
+  showFB(ok,q,()=>{
+    if(!ok){failOv();return;}
+    state.qIdx++;
+    if(state.qIdx>=activeQ.length){finishRound();return;}
+    renderQ();
+  });
+}
+
+function showFB(ok,q,cb){
+  const d=document.createElement('div');d.className='fb-overlay';
+  const hint=ok?'':`<div class="fb-hint">✓ To'g'ri javob: <strong>${q.correctEn}${q.correctUz?' — '+q.correctUz:''}</strong></div>`;
+  d.innerHTML=`<div class="fb-card">
+    <span class="fb-emoji">${ok?'🎉':'❄️'}</span>
+    <div class="fb-word ${ok?'ok':'bad'}">${ok?"TO'G'RI!":"XATO!"}</div>
+    ${hint}
+  </div>`;
+  document.body.appendChild(d);
+  setTimeout(()=>{d.remove();cb();},ok?850:1800);
+}
+
+function failOv(){
+  document.getElementById('ovBox').innerHTML=`
+    <div class="ov-emoji">❄️</div>
+    <div class="ov-title" style="color:var(--fail)">XATO JAVOB!</div>
+    <div class="ov-desc">Bitta xato — raundni qaytadan boshlashingiz kerak.<br>Savollar aralashtiriladi.<br><br>O'rganing va qayta urinib ko'ring! 🐧</div>
+    <button class="btn-ov" onclick="restartRound()">↺ QAYTA BOSHLASH</button>
+    <button class="btn-ov alt" onclick="showRoundSel()">⇐ RAUND TANLASH</button>`;
+  document.getElementById('overlay').style.display='flex';
+}
+
+function restartRound(){
+  document.getElementById('overlay').style.display='none';
+  state.qIdx=0;
+  state.totRight-=state.score;
+  state.totWrong-=state.answers.filter(x=>!x).length;
+  state.score=0;state.answers=[];
+  updateStats();buildActiveQ(state.round);doFS();renderQ();
+}
+
+function finishRound(){
+  state.active=false;clearInterval(state.timerInt);
+  state.passed[state.round]=true;
+  const allDone=state.passed.every(Boolean);
+  const next=state.passed.findIndex(p=>!p);
+  const pips=state.passed.map((p,i)=>`<span style="font-size:22px;opacity:${p?1:.2}">${['🔵','🟢','🟣','🟠'][i]}</span>`).join('');
+  if(allDone){
+    document.getElementById('ovBox').innerHTML=`
+      <div class="ov-emoji">🏆</div>
+      <div class="ov-title" style="color:var(--gold)">BARCHA RAUNDLAR TUGADI!</div>
+      <div style="margin:10px 0 16px">${pips}</div>
+      <div class="ov-score">${state.totRight}</div>
+      <div class="res-grid">
+        <div class="res-box"><div class="res-lbl">To'g'ri / Correct</div><div class="res-val" style="color:var(--good)">${state.totRight}</div></div>
+        <div class="res-box"><div class="res-lbl">Xato / Wrong</div><div class="res-val" style="color:var(--fail)">${state.totWrong}</div></div>
+        <div class="res-box"><div class="res-lbl">Vaqt / Time</div><div class="res-val">${fmtTime(state.secs)}</div></div>
+        <div class="res-box"><div class="res-lbl">Qoidabuzarlik</div><div class="res-val" style="color:${state.violations>0?'var(--fail)':'var(--good)'}">${state.violations}</div></div>
+      </div>
+      <div class="ov-desc">🎉 Tabriklaymiz, ${state.name}! Siz barcha 200 ta grammatika savolini bajardingiz!</div>
+      <button class="btn-ov" onclick="genPDF()">📄 Natijalarni yuklab olish</button>`;
+  } else {
+    document.getElementById('ovBox').innerHTML=`
+      <div class="ov-emoji">🐧</div>
+      <div class="ov-title" style="color:var(--good)">${ROUND_LABELS[state.round]} TUGADI!</div>
+      <div style="margin:10px 0 14px">${pips}</div>
+      <div class="ov-score">${state.score}/${activeQ.length}</div>
+      <div class="ov-desc">Ajoyib! ${state.name}, siz bu raundni muvaffaqiyatli tugatdingiz.<br>Keyingi raundga tayyor bo'ling!</div>
+      <button class="btn-ov" onclick="startRound(${next})">→ ${ROUND_LABELS[next]}</button>
+      <button class="btn-ov alt" onclick="showRoundSel()">⇐ Raund tanlash</button>`;
+  }
+  document.getElementById('overlay').style.display='flex';
+}
+
+function startTimer(){
+  clearInterval(state.timerInt);state.active=true;
+  state.timerInt=setInterval(()=>{
+    if(state.active){state.secs++;document.getElementById('timerTxt').textContent=fmtTime(state.secs);}
+  },1000);
+}
+function fmtTime(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function updateStats(){
+  document.getElementById('cCount').textContent=state.totRight;
+  document.getElementById('wCount').textContent=state.totWrong;
+  document.getElementById('vCount').textContent=state.violations;
+}
+function doFS(){
+  const el=document.documentElement;
+  if(el.requestFullscreen)el.requestFullscreen();
+  else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+}
+document.addEventListener('fullscreenchange',checkFS);
+document.addEventListener('webkitfullscreenchange',checkFS);
+function checkFS(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&state.active)trigViol();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.active)trigViol();});
+function trigViol(){
+  if(state.violActive)return;
+  state.violActive=true;state.active=false;state.violations++;updateStats();
+  const m=document.getElementById('violation');m.style.display='flex';
+  document.getElementById('reactInput').value='';document.getElementById('reactErr').textContent='';
+  let cd=60;document.getElementById('cDown').textContent=cd;
+  clearInterval(state.cdInt);
+  state.cdInt=setInterval(()=>{cd--;document.getElementById('cDown').textContent=cd;
+    if(cd<=0){clearInterval(state.cdInt);m.style.display='none';termTest();}},1000);
+}
+function doReact(){
+  if(document.getElementById('reactInput').value===_RP){
+    clearInterval(state.cdInt);document.getElementById('violation').style.display='none';
+    state.violActive=false;state.active=true;doFS();
+  } else document.getElementById('reactErr').textContent='✕ Noto\'g\'ri reaktivatsiya kodi';
+}
+function termTest(){
+  state.active=false;state.violActive=false;
+  document.getElementById('ovBox').innerHTML=`
+    <div class="ov-emoji">🚫</div>
+    <div class="ov-title" style="color:var(--fail)">TEST BEKOR QILINDI</div>
+    <div class="ov-desc">Siz to'liq ekrandan chiqdingiz va reaktivatsiya kodini o'z vaqtida kiritmadingiz.</div>
+    <button class="btn-ov" onclick="showRoundSel()">↺ Qayta urinish</button>`;
+  document.getElementById('overlay').style.display='flex';
+}
+document.addEventListener('keydown',e=>{
+  if(['F5','F11','F12','Escape'].includes(e.key)){e.preventDefault();return false;}
+  if((e.ctrlKey||e.metaKey)&&['r','w','t','n'].includes(e.key.toLowerCase())){e.preventDefault();return false;}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].includes(e.key.toLowerCase())){e.preventDefault();return false;}
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.getElementById('pPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('reactInput').addEventListener('keydown',e=>{if(e.key==='Enter')doReact();});
+
+function genPDF(){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF('p','mm','a4');
+  const w=210,h=297;
+  doc.setFillColor(13,59,110);doc.rect(0,0,w,44,'F');
+  doc.setFillColor(0,201,224);doc.rect(0,42,w,2,'F');
+  doc.setFontSize(22);doc.setTextColor(0,201,224);doc.setFont('helvetica','bold');
+  doc.text('PENGUINS - LEVEL 1',15,18);
+  doc.setFontSize(12);doc.setTextColor(200,230,255);doc.setFont('helvetica','normal');
+  doc.text('Grammar Quest (English-Uzbek) - Results Certificate',15,30);
+  doc.setFontSize(9);doc.setTextColor(150,200,230);
+  doc.text(new Date().toLocaleString(),w-15,12,{align:'right'});
+  let y=56;
+  doc.setTextColor(30,30,30);doc.setFontSize(14);doc.setFont('helvetica','bold');
+  doc.text('Talaba / Student Information',15,y);y+=10;
+  doc.setFontSize(11);doc.setFont('helvetica','normal');
+  doc.text(`Ism / Name: ${state.name}`,15,y);y+=7;
+  doc.text(`To'g'ri / Correct: ${state.totRight} / 200`,15,y);y+=7;
+  doc.text(`Xato / Wrong: ${state.totWrong}`,15,y);y+=7;
+  doc.text(`Vaqt / Time: ${fmtTime(state.secs)}`,15,y);y+=7;
+  doc.text(`Qoidabuzarlik / Violations: ${state.violations}`,15,y);y+=14;
+  doc.setFontSize(13);doc.setFont('helvetica','bold');doc.setTextColor(13,59,110);
+  doc.text('Round Natijalari / Round Results',15,y);y+=9;
+  ROUND_LABELS.forEach((l,i)=>{
+    doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(40,40,40);
+    doc.text(`${l}: ${ROUND_TOPICS[i]} (${ROUND_UZ[i]}) — ${state.passed[i]?'BAJARILDI / PASSED':'Tugallanmagan / Not completed'}`,15,y);y+=7;
+  });
+  doc.setFillColor(13,59,110);doc.rect(0,h-18,w,18,'F');
+  doc.setFontSize(9);doc.setTextColor(0,201,224);
+  doc.text('EDUNEST - Penguins Level 1 | Grammar Quest (English-Uzbek)',15,h-7);
+  doc.text('Auto-generated certificate',w-15,h-7,{align:'right'});
+  doc.save(`GrammarQuest_${state.name.replace(/\s+/g,'_')}.pdf`);
+}
+</script>
+</body>
+</html>
